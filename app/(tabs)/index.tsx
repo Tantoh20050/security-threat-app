@@ -7,132 +7,296 @@ import {
   TouchableOpacity,
   SafeAreaView,
   StatusBar,
-  Dimensions,
   Alert,
   Linking,
 } from 'react-native';
 import { useAuth } from '../../context/authContext';
+import { useTheme } from '../../context/themeContext';
 import { router } from 'expo-router';
 
-const { width } = Dimensions.get('window');
-
 export default function HomeScreen() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const { colors, isDarkMode } = useTheme();
 
-  const handleMenuPress = () => {
+  // Mock emergency contacts data
+  const emergencyContacts = [
+    { id: 1, name: 'Police', number: '911', icon: '👮', color: '#FF3B30' },
+    { id: 2, name: 'Ambulance', number: '911', icon: '🚑', color: '#FF9500' },
+    { id: 3, name: 'Fire', number: '911', icon: '🚒', color: '#FFCC00' },
+    { id: 4, name: 'Campus Security', number: '+1 234 567 890', icon: '🛡️', color: '#4CAF50' },
+    { id: 5, name: 'Emergency Contact', number: '+1 234 567 891', icon: '👤', color: '#007AFF' },
+  ];
+
+  const handleEmergencyCall = (name: string, number: string) => {
     Alert.alert(
-      'Menu',
-      'Choose an option',
+      'Emergency Call',
+      `Call ${name} at ${number}?`,
       [
-        { 
-          text: '👤 Profile', 
-          onPress: () => router.push('/(tabs)/profile' as any) 
-        },
-        { 
-          text: '⚙️ Settings', 
-          onPress: () => showSettings() 
-        },
-        { 
-          text: '❓ Help', 
-          onPress: () => showHelp() 
-        },
-        { 
-          text: '📞 Contact Us', 
-          onPress: () => showContact() 
-        },
-        { 
-          text: '📜 Terms & Conditions', 
-          onPress: () => showTerms() 
-        },
-        { 
-          text: '🚪 Sign Out', 
-          onPress: () => signOut(), 
-          style: 'destructive' 
-        },
-        { 
-          text: 'Cancel', 
-          style: 'cancel' 
-        },
-      ],
-      { cancelable: true }
-    );
-  };
-
-  const showSettings = () => {
-    Alert.alert(
-      'Settings',
-      'App Settings\n\n• Notifications\n• Dark Mode\n• Language\n• Privacy',
-      [{ text: 'OK' }]
-    );
-  };
-
-  const showHelp = () => {
-    Alert.alert(
-      'Help & Support',
-      'Frequently Asked Questions\n\n• How to report an incident?\n• How does SOS work?\n• Contact support\n• Privacy policy',
-      [
-        { text: 'Contact Support', onPress: () => Linking.openURL('mailto:support@securityapp.com') },
-        { text: 'OK' },
-      ]
-    );
-  };
-
-  const showContact = () => {
-    Alert.alert(
-      'Contact Us',
-      'Get in touch with us:\n\n📧 Email: support@securityapp.com\n📞 Phone: 1-800-SECURITY\n🌐 Website: www.securityapp.com',
-      [
-        { text: 'Call', onPress: () => Linking.openURL('tel:18007328748') },
-        { text: 'Email', onPress: () => Linking.openURL('mailto:support@securityapp.com') },
         { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Call', 
+          onPress: () => Linking.openURL(`tel:${number}`),
+          style: 'destructive',
+        },
       ]
     );
   };
 
-  const showTerms = () => {
-    Alert.alert(
-      'Terms & Conditions',
-      'By using this app, you agree to:\n\n• Protect your personal information\n• Report accurate incidents\n• Use SOS only for emergencies\n• Respect community guidelines\n\nFor full terms, visit our website.',
-      [
-        { text: 'Visit Website', onPress: () => Linking.openURL('https://www.securityapp.com/terms') },
-        { text: 'OK' },
-      ]
-    );
+  const handleAddEmergencyContact = () => {
+    router.push('/emergency/contacts' as any);
   };
 
-  const handleNotificationPress = () => {
-    router.push('/(tabs)/alerts' as any);
-  };
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      backgroundColor: colors.card,
+      paddingHorizontal: 20,
+      paddingVertical: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      elevation: 4,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
+    },
+    headerTitle: {
+      fontSize: 24,
+      fontWeight: 'bold',
+      color: colors.text,
+    },
+    headerSubtitle: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingBottom: 20,
+    },
+    welcomeSection: {
+      padding: 20,
+      backgroundColor: colors.card,
+      marginBottom: 12,
+    },
+    welcomeText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    userName: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      color: colors.text,
+      marginTop: 2,
+    },
+    userEmail: {
+      fontSize: 14,
+      color: colors.textLight,
+      marginTop: 4,
+    },
+    statsContainer: {
+      flexDirection: 'row',
+      paddingHorizontal: 16,
+      gap: 12,
+      marginBottom: 20,
+    },
+    statCard: {
+      flex: 1,
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    statNumber: {
+      fontSize: 24,
+      fontWeight: 'bold',
+      color: colors.primary,
+      marginBottom: 4,
+    },
+    statLabel: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      textAlign: 'center',
+    },
+    // Emergency Contacts Section
+    emergencySection: {
+      paddingHorizontal: 16,
+      marginBottom: 24,
+    },
+    emergencyHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    emergencyTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    emergencyTitleIcon: {
+      fontSize: 20,
+      marginRight: 8,
+    },
+    addButton: {
+      backgroundColor: colors.primary,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 20,
+    },
+    addButtonText: {
+      color: '#fff',
+      fontSize: 12,
+      fontWeight: '600',
+    },
+    contactsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
+    contactCard: {
+      width: '48%',
+      backgroundColor: colors.card,
+      padding: 12,
+      borderRadius: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 2,
+      elevation: 2,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    contactIconContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 12,
+    },
+    contactInfo: {
+      flex: 1,
+    },
+    contactName: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.text,
+      marginBottom: 2,
+    },
+    contactNumber: {
+      fontSize: 11,
+      color: colors.textLight,
+    },
+    section: {
+      paddingHorizontal: 16,
+      marginBottom: 24,
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    sectionTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    seeAllText: {
+      fontSize: 14,
+      color: colors.primary,
+      fontWeight: '500',
+    },
+    alertCard: {
+      flexDirection: 'row',
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 8,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 2,
+      elevation: 2,
+    },
+    alertIcon: {
+      width: 50,
+      height: 50,
+      borderRadius: 25,
+      backgroundColor: isDarkMode ? '#2C2C2C' : '#FFE5E5',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 12,
+    },
+    alertIconText: {
+      fontSize: 24,
+    },
+    alertContent: {
+      flex: 1,
+    },
+    alertTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.text,
+      marginBottom: 4,
+    },
+    alertDescription: {
+      fontSize: 13,
+      color: colors.textSecondary,
+      marginBottom: 6,
+    },
+    alertFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    alertTime: {
+      fontSize: 11,
+      color: colors.textLight,
+    },
+    severityBadge: {
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 12,
+    },
+    severityText: {
+      fontSize: 10,
+      color: '#fff',
+      fontWeight: '600',
+    },
+  });
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar 
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
+        backgroundColor={colors.card} 
+      />
       
-      {/* Single Header with Menu and Notification Icons */}
+      {/* Static Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={handleMenuPress} style={styles.headerIcon} activeOpacity={0.7}>
-          <View style={styles.menuIconContainer}>
-            <View style={styles.menuBar} />
-            <View style={styles.menuBar} />
-            <View style={styles.menuBar} />
-          </View>
-        </TouchableOpacity>
-        
         <Text style={styles.headerTitle}>Security Home</Text>
-        
-        <TouchableOpacity onPress={handleNotificationPress} style={styles.headerIcon} activeOpacity={0.7}>
-          <View style={styles.notificationIconContainer}>
-            <Text style={styles.notificationIcon}>🔔</Text>
-            <View style={styles.notificationBadge}>
-              <Text style={styles.notificationBadgeText}>3</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
+        <Text style={styles.headerSubtitle}>Stay safe, stay informed</Text>
       </View>
-
+      
       <ScrollView 
-        showsVerticalScrollIndicator={false} 
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled={true}
       >
         {/* Welcome Section */}
         <View style={styles.welcomeSection}>
@@ -145,34 +309,61 @@ export default function HomeScreen() {
         <View style={styles.statsContainer}>
           <TouchableOpacity 
             style={styles.statCard} 
-            onPress={() => router.push('/(tabs)/alerts' as any)}
+            onPress={() => router.push('/(tabs)/alerts')}
             activeOpacity={0.7}
           >
-            <View style={[styles.statIconContainer, { backgroundColor: '#FFE5E5' }]}>
-              <Text style={styles.statIcon}>⚠️</Text>
-            </View>
             <Text style={styles.statNumber}>3</Text>
             <Text style={styles.statLabel}>Active Alerts</Text>
           </TouchableOpacity>
           
           <TouchableOpacity 
             style={styles.statCard} 
-            onPress={() => router.push('/(tabs)/report' as any)}
+            onPress={() => router.push('/(tabs)/report')}
             activeOpacity={0.7}
           >
-            <View style={[styles.statIconContainer, { backgroundColor: '#E5F0FF' }]}>
-              <Text style={styles.statIcon}>📝</Text>
-            </View>
             <Text style={styles.statNumber}>12</Text>
             <Text style={styles.statLabel}>Reports</Text>
           </TouchableOpacity>
           
           <View style={styles.statCard}>
-            <View style={[styles.statIconContainer, { backgroundColor: '#E5FFE5' }]}>
-              <Text style={styles.statIcon}>🔒</Text>
-            </View>
             <Text style={styles.statNumber}>85%</Text>
             <Text style={styles.statLabel}>Safety Score</Text>
+          </View>
+        </View>
+
+        {/* Emergency Contacts Section */}
+        <View style={styles.emergencySection}>
+          <View style={styles.emergencyHeader}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={styles.emergencyTitleIcon}>🚨</Text>
+              <Text style={styles.emergencyTitle}>Emergency Contacts</Text>
+            </View>
+            <TouchableOpacity 
+              style={styles.addButton}
+              onPress={handleAddEmergencyContact}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.addButtonText}>+ Add</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.contactsGrid}>
+            {emergencyContacts.map((contact) => (
+              <TouchableOpacity
+                key={contact.id}
+                style={styles.contactCard}
+                onPress={() => handleEmergencyCall(contact.name, contact.number)}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.contactIconContainer, { backgroundColor: contact.color + '20' }]}>
+                  <Text style={{ fontSize: 20 }}>{contact.icon}</Text>
+                </View>
+                <View style={styles.contactInfo}>
+                  <Text style={styles.contactName}>{contact.name}</Text>
+                  <Text style={styles.contactNumber}>{contact.number}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
 
@@ -180,7 +371,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Alerts</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/alerts' as any)}>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/alerts')}>
               <Text style={styles.seeAllText}>See All</Text>
             </TouchableOpacity>
           </View>
@@ -189,10 +380,10 @@ export default function HomeScreen() {
             <TouchableOpacity 
               key={item} 
               style={styles.alertCard}
-              onPress={() => router.push('/(tabs)/alerts' as any)}
+              onPress={() => router.push('/(tabs)/alerts')}
               activeOpacity={0.7}
             >
-              <View style={[styles.alertIcon, { backgroundColor: item === 1 ? '#FFE5E5' : item === 2 ? '#FFF0E5' : '#E5F0FF' }]}>
+              <View style={styles.alertIcon}>
                 <Text style={styles.alertIconText}>⚠️</Text>
               </View>
               <View style={styles.alertContent}>
@@ -213,415 +404,22 @@ export default function HomeScreen() {
           ))}
         </View>
 
-        {/* Quick Actions Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.quickActions}>
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => router.push('/(tabs)/report' as any)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIconContainer, { backgroundColor: '#E5F0FF' }]}>
-                <Text style={styles.actionIcon}>📸</Text>
-              </View>
-              <Text style={styles.actionText}>Report</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => router.push('/(tabs)/map' as any)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIconContainer, { backgroundColor: '#E5FFE5' }]}>
-                <Text style={styles.actionIcon}>🗺️</Text>
-              </View>
-              <Text style={styles.actionText}>Map</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => router.push('/emergency' as any)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIconContainer, { backgroundColor: '#FFE5E5' }]}>
-                <Text style={styles.actionIcon}>📞</Text>
-              </View>
-              <Text style={styles.actionText}>SOS</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => router.push('/(tabs)/profile' as any)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIconContainer, { backgroundColor: '#F0E5FF' }]}>
-                <Text style={styles.actionIcon}>👤</Text>
-              </View>
-              <Text style={styles.actionText}>Profile</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Safety Tip Section */}
-        <View style={styles.tipSection}>
-          <Text style={styles.tipIcon}>💡</Text>
-          <View style={styles.tipContent}>
-            <Text style={styles.tipTitle}>Safety Tip</Text>
-            <Text style={styles.tipText}>
-              Always be aware of your surroundings and report suspicious activities immediately.
-            </Text>
-          </View>
-        </View>
-
-        {/* Emergency Contacts Quick Access */}
-        <View style={styles.emergencyQuickAccess}>
-          <Text style={styles.emergencyTitle}>Emergency Contacts</Text>
-          <View style={styles.emergencyContacts}>
-            <TouchableOpacity 
-              style={styles.emergencyContact}
-              onPress={() => Linking.openURL('tel:911')}
-            >
-              <Text style={styles.emergencyContactIcon}>🚓</Text>
-              <Text style={styles.emergencyContactName}>Police</Text>
-              <Text style={styles.emergencyContactNumber}>911</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.emergencyContact}
-              onPress={() => Linking.openURL('tel:911')}
-            >
-              <Text style={styles.emergencyContactIcon}>🚑</Text>
-              <Text style={styles.emergencyContactName}>Ambulance</Text>
-              <Text style={styles.emergencyContactNumber}>911</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.emergencyContact}
-              onPress={() => Linking.openURL('tel:911')}
-            >
-              <Text style={styles.emergencyContactIcon}>🚒</Text>
-              <Text style={styles.emergencyContactName}>Fire</Text>
-              <Text style={styles.emergencyContactNumber}>911</Text>
-            </TouchableOpacity>
+        {/* Quick Tips Section */}
+        <View style={[styles.section, { marginBottom: 30 }]}>
+          <Text style={styles.sectionTitle}>Safety Tips</Text>
+          <View style={[styles.alertCard, { backgroundColor: colors.primary + '10' }]}>
+            <View style={[styles.alertIcon, { backgroundColor: colors.primary + '20' }]}>
+              <Text style={styles.alertIconText}>💡</Text>
+            </View>
+            <View style={styles.alertContent}>
+              <Text style={styles.alertTitle}>Stay Aware</Text>
+              <Text style={styles.alertDescription}>
+                Always be aware of your surroundings and report suspicious activities immediately.
+              </Text>
+            </View>
           </View>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-  },
-  headerIcon: {
-    padding: 8,
-    minWidth: 44,
-    minHeight: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  menuIconContainer: {
-    width: 24,
-    height: 24,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  menuBar: {
-    width: 20,
-    height: 2,
-    backgroundColor: '#333',
-    borderRadius: 2,
-    marginVertical: 2,
-  },
-  notificationIconContainer: {
-    position: 'relative',
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  notificationIcon: {
-    fontSize: 20,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    backgroundColor: '#FF3B30',
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: '#fff',
-  },
-  notificationBadgeText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  scrollContent: {
-    paddingBottom: 30,
-  },
-  welcomeSection: {
-    padding: 20,
-    backgroundColor: '#fff',
-    marginBottom: 12,
-  },
-  welcomeText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  userName: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
-    marginTop: 2,
-  },
-  userEmail: {
-    fontSize: 14,
-    color: '#999',
-    marginTop: 4,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    gap: 12,
-    marginBottom: 20,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  statIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  statIcon: {
-    fontSize: 24,
-  },
-  statNumber: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 2,
-  },
-  statLabel: {
-    fontSize: 11,
-    color: '#666',
-    textAlign: 'center',
-  },
-  section: {
-    paddingHorizontal: 16,
-    marginBottom: 24,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-  },
-  seeAllText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '500',
-  },
-  alertCard: {
-    flexDirection: 'row',
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  alertIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  alertIconText: {
-    fontSize: 24,
-  },
-  alertContent: {
-    flex: 1,
-  },
-  alertTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
-  },
-  alertDescription: {
-    fontSize: 13,
-    color: '#666',
-    marginBottom: 6,
-  },
-  alertFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  alertTime: {
-    fontSize: 11,
-    color: '#999',
-  },
-  severityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
-  },
-  severityText: {
-    fontSize: 10,
-    color: '#fff',
-    fontWeight: '600',
-  },
-  quickActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  actionButton: {
-    width: (width - 48) / 4,
-    backgroundColor: '#fff',
-    padding: 12,
-    borderRadius: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  actionIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  actionIcon: {
-    fontSize: 22,
-  },
-  actionText: {
-    fontSize: 11,
-    color: '#666',
-    textAlign: 'center',
-  },
-  tipSection: {
-    flexDirection: 'row',
-    backgroundColor: '#E8F0FE',
-    marginHorizontal: 16,
-    padding: 16,
-    borderRadius: 16,
-    marginTop: 8,
-    marginBottom: 20,
-  },
-  tipIcon: {
-    fontSize: 24,
-    marginRight: 12,
-  },
-  tipContent: {
-    flex: 1,
-  },
-  tipTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#007AFF',
-    marginBottom: 4,
-  },
-  tipText: {
-    fontSize: 13,
-    color: '#333',
-    lineHeight: 18,
-  },
-  emergencyQuickAccess: {
-    marginHorizontal: 16,
-    marginBottom: 20,
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  emergencyTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
-  },
-  emergencyContacts: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  emergencyContact: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  emergencyContactIcon: {
-    fontSize: 28,
-    marginBottom: 4,
-  },
-  emergencyContactName: {
-    fontSize: 12,
-    color: '#666',
-  },
-  emergencyContactNumber: {
-    fontSize: 11,
-    color: '#007AFF',
-    fontWeight: '600',
-    marginTop: 2,
-  },
-});

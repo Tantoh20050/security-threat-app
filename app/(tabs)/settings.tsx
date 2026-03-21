@@ -62,7 +62,6 @@ export default function SettingsScreen() {
           text: 'Clear',
           style: 'destructive',
           onPress: () => {
-            // Simulate cache clearing
             setTimeout(() => {
               Alert.alert('Success', 'Cache cleared successfully');
             }, 500);

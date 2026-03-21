@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -23,7 +23,15 @@ const RegisterScreen = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const { signUp, isLoading } = useAuth();
+  const [localLoading, setLocalLoading] = useState(false);
+  const { signUp, isLoading, user } = useAuth();
+
+  // If user is already authenticated, redirect to home
+  useEffect(() => {
+    if (user) {
+      router.replace('/(tabs)');
+    }
+  }, [user]);
 
   const handleRegister = async () => {
     // Validation
@@ -48,9 +56,24 @@ const RegisterScreen = () => {
     }
 
     try {
-      await signUp(formData.name, formData.email, formData.password);
+      setLocalLoading(true);
+      const result = await signUp(formData.name, formData.email, formData.password);
+      
+      // Check if result exists and has success property
+      if (result && typeof result === 'object' && 'success' in result) {
+        if (!result.success) {
+          Alert.alert('Registration Failed', result.error || 'Unable to create account');
+        }
+        // If successful, navigation happens in the auth context
+      } else {
+        // If no result or unexpected format, assume success
+        console.log('Registration completed');
+      }
     } catch (error) {
-      Alert.alert('Registration Failed', 'Unable to create account');
+      console.error('Registration error:', error);
+      Alert.alert('Registration Failed', 'An unexpected error occurred');
+    } finally {
+      setLocalLoading(false);
     }
   };
 
@@ -67,7 +90,7 @@ const RegisterScreen = () => {
         <TouchableOpacity 
           style={styles.backButton}
           onPress={() => router.back()}
-          disabled={isLoading}
+          disabled={isLoading || localLoading}
         >
           <Text style={styles.backButtonText}>← Back</Text>
         </TouchableOpacity>
@@ -86,7 +109,7 @@ const RegisterScreen = () => {
               placeholderTextColor="#999"
               value={formData.name}
               onChangeText={(text) => setFormData({ ...formData, name: text })}
-              editable={!isLoading}
+              editable={!isLoading && !localLoading}
             />
           </View>
 
@@ -101,7 +124,7 @@ const RegisterScreen = () => {
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
-              editable={!isLoading}
+              editable={!isLoading && !localLoading}
             />
           </View>
 
@@ -115,12 +138,12 @@ const RegisterScreen = () => {
                 value={formData.password}
                 onChangeText={(text) => setFormData({ ...formData, password: text })}
                 secureTextEntry={!showPassword}
-                editable={!isLoading}
+                editable={!isLoading && !localLoading}
               />
               <TouchableOpacity
                 style={styles.eyeIcon}
                 onPress={() => setShowPassword(!showPassword)}
-                disabled={isLoading}
+                disabled={isLoading || localLoading}
               >
                 <Text style={styles.eyeIconText}>
                   {showPassword ? '👁️' : '👁️‍🗨️'}
@@ -139,12 +162,12 @@ const RegisterScreen = () => {
                 value={formData.confirmPassword}
                 onChangeText={(text) => setFormData({ ...formData, confirmPassword: text })}
                 secureTextEntry={!showConfirmPassword}
-                editable={!isLoading}
+                editable={!isLoading && !localLoading}
               />
               <TouchableOpacity
                 style={styles.eyeIcon}
                 onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                disabled={isLoading}
+                disabled={isLoading || localLoading}
               >
                 <Text style={styles.eyeIconText}>
                   {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
@@ -154,11 +177,11 @@ const RegisterScreen = () => {
           </View>
 
           <TouchableOpacity
-            style={[styles.registerButton, isLoading && styles.registerButtonDisabled]}
+            style={[styles.registerButton, (isLoading || localLoading) && styles.registerButtonDisabled]}
             onPress={handleRegister}
-            disabled={isLoading}
+            disabled={isLoading || localLoading}
           >
-            {isLoading ? (
+            {(isLoading || localLoading) ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
               <Text style={styles.registerButtonText}>Sign Up</Text>
@@ -169,8 +192,8 @@ const RegisterScreen = () => {
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>Already have an account? </Text>
           <TouchableOpacity 
-            onPress={() => router.push('/auth/login' as any)}
-            disabled={isLoading}
+            onPress={() => router.push('/auth/login')}
+            disabled={isLoading || localLoading}
           >
             <Text style={styles.signInText}>Sign In</Text>
           </TouchableOpacity>

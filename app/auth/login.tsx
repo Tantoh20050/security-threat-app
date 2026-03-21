@@ -9,19 +9,22 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  ScrollView
+  ScrollView,
+  StatusBar,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../context/authContext';
+import { useTheme } from '../../context/themeContext';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const { signIn, isLoading, user } = useAuth();
+  const [localLoading, setLocalLoading] = useState(false);
+  const { signIn, isLoading, user, error: authError } = useAuth();
+  const { colors, isDarkMode } = useTheme();
 
-  // If already authenticated, redirect to tabs
+  // If user is already authenticated, redirect to home
   useEffect(() => {
     if (user) {
       console.log('User already authenticated, redirecting to tabs');
@@ -29,34 +32,166 @@ const LoginScreen = () => {
     }
   }, [user]);
 
+  // Show auth error if present
+  useEffect(() => {
+    if (authError) {
+      Alert.alert('Login Error', authError);
+    }
+  }, [authError]);
+
   const handleLogin = async () => {
+    // Validation
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
-    if (isLoggingIn) {
-      console.log('Login already in progress');
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      Alert.alert('Error', 'Please enter a valid email');
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters');
       return;
     }
 
     try {
-      setIsLoggingIn(true);
-      await signIn(email, password);
-      // Navigation happens in the context
+      setLocalLoading(true);
+      console.log('Attempting login with:', email);
+      
+      const result = await signIn(email, password);
+      
+      console.log('Login result:', result);
+      
+      if (result && !result.success) {
+        Alert.alert('Login Failed', result.error || 'Invalid credentials');
+      }
+      // If successful, the useEffect will redirect
     } catch (error) {
-      Alert.alert('Login Failed', 'Invalid credentials');
+      console.error('Login error:', error);
+      Alert.alert('Login Failed', 'An unexpected error occurred');
     } finally {
-      setIsLoggingIn(false);
+      setLocalLoading(false);
     }
   };
+
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContainer: {
+      flexGrow: 1,
+      paddingHorizontal: 24,
+      paddingTop: 60,
+      paddingBottom: 30,
+    },
+    headerContainer: {
+      marginBottom: 40,
+    },
+    title: {
+      fontSize: 32,
+      fontWeight: 'bold',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    subtitle: {
+      fontSize: 16,
+      color: colors.textSecondary,
+    },
+    formContainer: {
+      flex: 1,
+    },
+    inputContainer: {
+      marginBottom: 20,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 16,
+      fontSize: 16,
+      color: colors.text,
+      backgroundColor: colors.inputBackground,
+    },
+    passwordContainer: {
+      position: 'relative',
+    },
+    passwordInput: {
+      paddingRight: 50,
+    },
+    eyeIcon: {
+      position: 'absolute',
+      right: 16,
+      top: 16,
+    },
+    eyeIconText: {
+      fontSize: 20,
+    },
+    forgotPassword: {
+      alignSelf: 'flex-end',
+      marginBottom: 24,
+    },
+    forgotPasswordText: {
+      color: colors.primary,
+      fontSize: 14,
+      fontWeight: '500',
+    },
+    loginButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      padding: 18,
+      alignItems: 'center',
+    },
+    loginButtonDisabled: {
+      opacity: 0.5,
+    },
+    loginButtonText: {
+      color: '#fff',
+      fontSize: 16,
+      fontWeight: 'bold',
+    },
+    footerContainer: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: 20,
+    },
+    footerText: {
+      color: colors.textSecondary,
+      fontSize: 14,
+    },
+    signUpText: {
+      color: colors.primary,
+      fontSize: 14,
+      fontWeight: '600',
+    },
+  });
+
+  const isLoading_state = isLoading || localLoading;
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <StatusBar 
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
+        backgroundColor={colors.background} 
+      />
+      
+      <ScrollView 
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.headerContainer}>
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>Sign in to continue</Text>
@@ -68,12 +203,15 @@ const LoginScreen = () => {
             <TextInput
               style={styles.input}
               placeholder="Enter your email"
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.placeholder}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
-              editable={!isLoggingIn && !isLoading}
+              autoCorrect={false}
+              editable={!isLoading_state}
+              returnKeyType="next"
+              blurOnSubmit={false}
             />
           </View>
 
@@ -83,16 +221,19 @@ const LoginScreen = () => {
               <TextInput
                 style={[styles.input, styles.passwordInput]}
                 placeholder="Enter your password"
-                placeholderTextColor="#999"
+                placeholderTextColor={colors.placeholder}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                editable={!isLoggingIn && !isLoading}
+                editable={!isLoading_state}
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
               />
               <TouchableOpacity
                 style={styles.eyeIcon}
                 onPress={() => setShowPassword(!showPassword)}
-                disabled={isLoggingIn || isLoading}
+                disabled={isLoading_state}
+                activeOpacity={0.7}
               >
                 <Text style={styles.eyeIconText}>
                   {showPassword ? '👁️' : '👁️‍🗨️'}
@@ -104,17 +245,19 @@ const LoginScreen = () => {
           <TouchableOpacity
             style={styles.forgotPassword}
             onPress={() => router.push('/auth/forgot-password')}
-            disabled={isLoggingIn || isLoading}
+            disabled={isLoading_state}
+            activeOpacity={0.7}
           >
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.loginButton, (isLoading || isLoggingIn) && styles.loginButtonDisabled]}
+            style={[styles.loginButton, isLoading_state && styles.loginButtonDisabled]}
             onPress={handleLogin}
-            disabled={isLoading || isLoggingIn}
+            disabled={isLoading_state}
+            activeOpacity={0.8}
           >
-            {(isLoading || isLoggingIn) ? (
+            {isLoading_state ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
               <Text style={styles.loginButtonText}>Sign In</Text>
@@ -124,7 +267,11 @@ const LoginScreen = () => {
 
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>Don't have an account? </Text>
-          <TouchableOpacity onPress={() => router.push('/auth/register')} disabled={isLoggingIn || isLoading}>
+          <TouchableOpacity 
+            onPress={() => router.push('/auth/register')}
+            disabled={isLoading_state}
+            activeOpacity={0.7}
+          >
             <Text style={styles.signUpText}>Sign Up</Text>
           </TouchableOpacity>
         </View>
@@ -132,29 +279,5 @@ const LoginScreen = () => {
     </KeyboardAvoidingView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  scrollContainer: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 60, paddingBottom: 30 },
-  headerContainer: { marginBottom: 40 },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#333', marginBottom: 8 },
-  subtitle: { fontSize: 16, color: '#666' },
-  formContainer: { flex: 1 },
-  inputContainer: { marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#ddd', borderRadius: 12, padding: 16, fontSize: 16, backgroundColor: '#f9f9f9' },
-  passwordContainer: { position: 'relative' },
-  passwordInput: { paddingRight: 50 },
-  eyeIcon: { position: 'absolute', right: 16, top: 16 },
-  eyeIconText: { fontSize: 20 },
-  forgotPassword: { alignSelf: 'flex-end', marginBottom: 24 },
-  forgotPasswordText: { color: '#007AFF', fontSize: 14, fontWeight: '500' },
-  loginButton: { backgroundColor: '#007AFF', borderRadius: 12, padding: 18, alignItems: 'center' },
-  loginButtonDisabled: { backgroundColor: '#99c9ff' },
-  loginButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  footerContainer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  footerText: { color: '#666', fontSize: 14 },
-  signUpText: { color: '#007AFF', fontSize: 14, fontWeight: '600' },
-});
 
 export default LoginScreen;
