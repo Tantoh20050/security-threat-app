@@ -1,0 +1,101 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out"
+  },
+  "home": {
+    "title": "Security Home",
+    "subtitle": "Stay safe, stay informed",
+    "welcomeBack": "Welcome back",
+    "activeAlerts": "Active Alerts",
+    "reports": "Reports",
+    "safetyScore": "Safety Score",
+    "recentAlerts": "Recent Alerts",
+    "seeAll": "See All",
+    "quickActions": "Quick Actions",
+    "safetyTip": "Safety Tip",
+    "tipText": "Always be aware of your surroundings and report suspicious activities immediately."
+  },
+  "alerts": {
+    "title": "Security Alerts",
+    "markAllRead": "Mark all as read",
+    "highPriority": "High Priority",
+    "mediumPriority": "Medium Priority",
+    "lowPriority": "Low Priority",
+    "noAlerts": "No alerts",
+    "timeAgo": "hours ago"
+  },
+  "report": {
+    "title": "Report an Incident",
+    "subtitle": "Your report helps keep the community safe",
+    "type": "Report Type",
+    "description": "Description",
+    "location": "Location",
+    "submit": "Submit Report",
+    "submitting": "Submitting...",
+    "types": {
+      "suspicious": "Suspicious Activity",
+      "threat": "Security Threat",
+      "harassment": "Harassment",
+      "theft": "Theft",
+      "vandalism": "Vandalism",
+      "other": "Other"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account Settings",
+    "appearance": "Appearance",
+    "notifications": "Notifications",
+    "privacy": "Privacy & Security",
+    "language": "Language",
+    "data": "Data & Storage",
+    "support": "Support & About",
+    "dangerZone": "Danger Zone",
+    "changePassword": "Change Password",
+    "emergencyContacts": "Emergency Contacts",
+    "exportData": "Export My Data",
+    "darkMode": "Dark Mode",
+    "theme": "Theme",
+    "pushNotifications": "Push Notifications",
+    "emergencyAlerts": "Emergency Alerts",
+    "locationServices": "Location Services",
+    "biometricLock": "Biometric Lock",
+    "autoReport": "Auto Report",
+    "dataSaver": "Data Saver Mode",
+    "clearCache": "Clear Cache",
+    "contactSupport": "Contact Support",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "rateApp": "Rate this App",
+    "shareApp": "Share App",
+    "about": "About",
+    "deleteAccount": "Delete Account",
+    "version": "Version"
+  },
+  "profile": {
+    "editProfile": "Edit Profile",
+    "reports": "Reports",
+    "alerts": "Alerts",
+    "safety": "Safety"
+  }
+}

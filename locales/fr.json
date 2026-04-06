@@ -1,0 +1,101 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "back": "Retour"
+  },
+  "auth": {
+    "login": "Connexion",
+    "register": "S'inscrire",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "forgotPassword": "Mot de passe oublié?",
+    "noAccount": "Pas de compte?",
+    "hasAccount": "Déjà un compte?",
+    "signIn": "Se connecter",
+    "signUp": "S'inscrire",
+    "signOut": "Déconnexion"
+  },
+  "home": {
+    "title": "Accueil Sécurité",
+    "subtitle": "Restez en sécurité, restez informé",
+    "welcomeBack": "Bon retour",
+    "activeAlerts": "Alertes Actives",
+    "reports": "Signalements",
+    "safetyScore": "Score de Sécurité",
+    "recentAlerts": "Alertes Récentes",
+    "seeAll": "Voir tout",
+    "quickActions": "Actions Rapides",
+    "safetyTip": "Conseil de Sécurité",
+    "tipText": "Soyez toujours conscient de votre environnement et signalez immédiatement les activités suspectes."
+  },
+  "alerts": {
+    "title": "Alertes de Sécurité",
+    "markAllRead": "Tout marquer comme lu",
+    "highPriority": "Priorité Haute",
+    "mediumPriority": "Priorité Moyenne",
+    "lowPriority": "Priorité Basse",
+    "noAlerts": "Aucune alerte",
+    "timeAgo": "heures"
+  },
+  "report": {
+    "title": "Signaler un Incident",
+    "subtitle": "Votre signalement aide à garder la communauté en sécurité",
+    "type": "Type de Signalement",
+    "description": "Description",
+    "location": "Emplacement",
+    "submit": "Soumettre le Signalement",
+    "submitting": "Soumission...",
+    "types": {
+      "suspicious": "Activité Suspecte",
+      "threat": "Menace de Sécurité",
+      "harassment": "Harcèlement",
+      "theft": "Vol",
+      "vandalism": "Vandalisme",
+      "other": "Autre"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "account": "Paramètres du Compte",
+    "appearance": "Apparence",
+    "notifications": "Notifications",
+    "privacy": "Confidentialité & Sécurité",
+    "language": "Langue",
+    "data": "Données & Stockage",
+    "support": "Support & À propos",
+    "dangerZone": "Zone Dangereuse",
+    "changePassword": "Changer le Mot de Passe",
+    "emergencyContacts": "Contacts d'Urgence",
+    "exportData": "Exporter mes Données",
+    "darkMode": "Mode Sombre",
+    "theme": "Thème",
+    "pushNotifications": "Notifications Push",
+    "emergencyAlerts": "Alertes d'Urgence",
+    "locationServices": "Services de Localisation",
+    "biometricLock": "Verrouillage Biométrique",
+    "autoReport": "Signalement Automatique",
+    "dataSaver": "Mode Économie de Données",
+    "clearCache": "Vider le Cache",
+    "contactSupport": "Contacter le Support",
+    "privacyPolicy": "Politique de Confidentialité",
+    "termsOfService": "Conditions d'Utilisation",
+    "rateApp": "Évaluer l'Application",
+    "shareApp": "Partager l'Application",
+    "about": "À propos",
+    "deleteAccount": "Supprimer le Compte",
+    "version": "Version"
+  },
+  "profile": {
+    "editProfile": "Modifier le Profil",
+    "reports": "Signalements",
+    "alerts": "Alertes",
+    "safety": "Sécurité"
+  }
+}
